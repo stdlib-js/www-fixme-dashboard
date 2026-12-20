@@ -24,6 +24,8 @@
 
 	// VARIABLES //
 
+	var STATUS_DELAY;
+	var statusTimer;
 	var PAGE_SIZE;
 	var DATA_URL;
 	var state;
@@ -33,11 +35,32 @@
 	ns = window.stdlibAnnotations;
 	DATA_URL = './data/annotations.json';
 	PAGE_SIZE = 100;
+	STATUS_DELAY = 500; // milliseconds
 	state = ns.state;
 	dom = ns.dom;
 
 
 	// FUNCTIONS //
+
+	/**
+	* Announces a message to screen readers once updates pause, so that typing in the search field does not produce an announcement for every keystroke.
+	*
+	* @private
+	* @param {string} msg - message
+	*/
+	function announce( msg ) {
+		clearTimeout( statusTimer );
+		statusTimer = setTimeout( onTimeout, STATUS_DELAY );
+
+		/**
+		* Updates the status region.
+		*
+		* @private
+		*/
+		function onTimeout() {
+			dom.status.textContent = msg;
+		}
+	}
 
 	/**
 	* Applies filters and renders the current page.
@@ -89,9 +112,11 @@
 	* @param {number} max - number of pages
 	*/
 	function renderPage( max ) {
+		var range;
 		var start;
 		var count;
 		var frag;
+		var msg;
 		var end;
 		var i;
 
@@ -111,15 +136,26 @@
 		dom.list.innerHTML = '';
 		dom.list.appendChild( frag );
 
-		// Announce the number of matching annotations to screen readers, rather than the list itself:
+		// Each result is either one annotation or a group of annotations with the same text, so name the units of each count:
 		count = 0;
 		for ( i = 0; i < state.filtered.length; i++ ) {
 			count += state.filtered[ i ].length;
 		}
-		dom.status.textContent = ( count === 1 ) ? '1 annotation' : count.toLocaleString( 'en-US' ) + ' annotations';
+		range = ( start+1 ).toLocaleString( 'en-US' ) + '\u2013' + end.toLocaleString( 'en-US' );
+		msg = ( count === 1 ) ? '1 annotation' : count.toLocaleString( 'en-US' ) + ' annotations';
+		if ( state.filtered.length !== count ) {
+			msg += ( state.filtered.length === 1 ) ? ' in 1 result' : ' in ' + state.filtered.length.toLocaleString( 'en-US' ) + ' results';
+		}
+		if ( max > 1 ) {
+			// Spell out the range, as screen readers may read a dash literally:
+			msg += ', showing results ' + range.replace( '\u2013', ' to ' );
+		}
+
+		// Announce the matching annotations and the current page to screen readers, rather than the list itself:
+		announce( msg );
 
 		dom.pagination.hidden = ( max === 1 );
-		dom.range.textContent = ( start+1 ).toLocaleString( 'en-US' ) + '–' + end.toLocaleString( 'en-US' ) + ' of ' + state.filtered.length.toLocaleString( 'en-US' );
+		dom.range.textContent = range + ' of ' + state.filtered.length.toLocaleString( 'en-US' ) + ' results';
 		dom.prev.disabled = ( state.page === 1 );
 		dom.next.disabled = ( state.page === max );
 	}
@@ -146,6 +182,11 @@
 	function movePage( delta ) {
 		state.page += delta;
 		update();
+
+		// Move focus to the start of the new page, as the pressed button is left at the bottom of the page, and is disabled on the first and last pages:
+		dom.list.focus({
+			'preventScroll': true
+		});
 		window.scrollTo( 0, 0 );
 	}
 
@@ -180,12 +221,6 @@
 		});
 		dom.next.addEventListener( 'click', function onNext() {
 			movePage( 1 );
-		});
-		document.addEventListener( 'keydown', function onKey( e ) {
-			if ( e.key === '/' && !/^(?:input|select|textarea)$/i.test( e.target.tagName ) ) {
-				e.preventDefault();
-				dom.search.focus();
-			}
 		});
 	}
 
@@ -252,7 +287,8 @@
 			dom.list.innerHTML = '';
 			dom.list.appendChild( ns.createEl( 'li', 'message', msg ) );
 
-			// Announce the error to screen readers, as the list itself is not announced:
+			// Announce the error to screen readers, as the list itself is not announced, and cancel any pending announcement, which would replace it:
+			clearTimeout( statusTimer );
 			dom.status.textContent = msg;
 		}
 	}

@@ -205,7 +205,11 @@
 			el.setAttribute( 'data-tag', tags[ i ] );
 			el.setAttribute( 'aria-pressed', String( tags[ i ] === state.tag ) );
 			count = ( tags[ i ] ) ? ( counts[ tags[ i ] ] || 0 ) : total;
+
+			// Separate the count from the tag and say what it counts, so that screen readers do not run the two together (e.g., `TODO211`):
+			el.appendChild( ns.createEl( 'span', 'visually-hidden', ', ' ) );
 			el.appendChild( ns.createEl( 'span', 'count', count.toLocaleString( 'en-US' ) ) );
+			el.appendChild( ns.createEl( 'span', 'visually-hidden', ( count === 1 ) ? ' annotation' : ' annotations' ) );
 			dom.tags.appendChild( el );
 			if ( focused && tags[ i ] === state.tag ) {
 				el.focus();

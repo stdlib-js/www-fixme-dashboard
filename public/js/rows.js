@@ -24,16 +24,42 @@
 
 	// VARIABLES //
 
+	var UNIT_NAMES;
 	var state;
 	var dom;
 	var ns;
 
 	ns = window.stdlibAnnotations;
+	UNIT_NAMES = {
+		'd': 'day',
+		'mo': 'month',
+		'y': 'year'
+	};
 	state = ns.state;
 	dom = ns.dom;
 
 
 	// FUNCTIONS //
+
+	/**
+	* Computes the age of an annotation in whole days, months, or years.
+	*
+	* @private
+	* @param {number} ts - Unix timestamp in seconds
+	* @returns {Array<(number|string)>} count and unit abbreviation (`d`, `mo`, or `y`)
+	*/
+	function getAgeParts( ts ) {
+		var days;
+
+		days = Math.max( 0, Math.floor( ( state.refTs-ts ) / 86400 ) );
+		if ( days < 31 ) {
+			return [ days, 'd' ];
+		}
+		if ( days < 365.25 ) {
+			return [ Math.floor( days / 30.44 ), 'mo' ];
+		}
+		return [ Math.floor( days / 365.25 ), 'y' ];
+	}
 
 	/**
 	* Formats the age of an annotation.
@@ -43,16 +69,29 @@
 	* @returns {string} relative age
 	*/
 	function formatAge( ts ) {
-		var days;
+		var age;
 
-		days = Math.max( 0, Math.floor( ( state.refTs-ts ) / 86400 ) );
-		if ( days < 31 ) {
-			return days + 'd';
+		age = getAgeParts( ts );
+		return age[ 0 ] + age[ 1 ];
+	}
+
+	/**
+	* Formats the age of an annotation in words, for screen readers.
+	*
+	* @private
+	* @param {number} ts - Unix timestamp in seconds
+	* @returns {string} relative age
+	*/
+	function formatAgeWords( ts ) {
+		var unit;
+		var age;
+
+		age = getAgeParts( ts );
+		if ( age[ 0 ] === 0 ) {
+			return 'today';
 		}
-		if ( days < 365.25 ) {
-			return Math.floor( days / 30.44 ) + 'mo';
-		}
-		return Math.floor( days / 365.25 ) + 'y';
+		unit = UNIT_NAMES[ age[ 1 ] ];
+		return age[ 0 ] + ' ' + unit + ( ( age[ 0 ] === 1 ) ? '' : 's' ) + ' ago';
 	}
 
 	/**
@@ -161,10 +200,18 @@
 	* @returns {Element} created element
 	*/
 	function createAge( item ) {
+		var abbr;
 		var el;
 
-		el = ns.createEl( 'span', 'age', formatAge( item.touchedTs ) );
+		el = ns.createEl( 'time', 'age' );
+		el.setAttribute( 'datetime', item.touchedAt );
 		el.title = 'Last changed ' + item.touchedAt;
+
+		// Show the abbreviated age, but give screen readers the age in words, as they read abbreviations such as `7y` literally:
+		abbr = ns.createEl( 'span', '', formatAge( item.touchedTs ) );
+		abbr.setAttribute( 'aria-hidden', 'true' );
+		el.appendChild( abbr );
+		el.appendChild( ns.createEl( 'span', 'visually-hidden', 'last changed ' + formatAgeWords( item.touchedTs ) ) );
 		return el;
 	}
 

@@ -103,8 +103,11 @@ limitations under the License.
 
 		<section id="tags" class="tags" aria-label="Tags"></section>
 
-		<section class="filters" aria-label="Filters">
-			<input id="filter-search" type="search" placeholder="Search" aria-label="Search" autocomplete="off">
+		<search class="filters" aria-label="Filters">
+			<div class="search-field">
+				<input id="filter-search" type="search" placeholder="Search" aria-label="Search" aria-keyshortcuts="Control+K Meta+K" autocomplete="off">
+				<kbd id="search-shortcut" class="search-shortcut" aria-hidden="true" hidden></kbd>
+			</div>
 			<div class="dropdown" data-for="filter-area">
 				<select id="filter-area" aria-label="Area">
 					<option value="">All areas</option>
@@ -126,11 +129,11 @@ limitations under the License.
 					<option value="file">Sort by path</option>
 				</select>
 			</div>
-		</section>
+		</search>
 
 		<p id="status" class="visually-hidden" role="status"></p>
 
-		<ul id="annotations" class="annotations">
+		<ul id="annotations" class="annotations" tabindex="-1" aria-label="Annotations">
 			<li class="message">Loading...</li>
 		</ul>
 
@@ -152,5 +155,6 @@ limitations under the License.
 	<script type="text/javascript" src="./js/controls.js"></script>
 	<script type="text/javascript" src="./js/rows.js"></script>
 	<script type="text/javascript" src="./js/app.js"></script>
+	<script type="text/javascript" src="./js/shortcut.js"></script>
 </body>
 </html>

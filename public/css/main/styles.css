@@ -19,20 +19,21 @@
 /*
 * Themes (aligned with stdlib-js/www).
 *
-* The search icon is `search` from Google Material Icons, Copyright Google LLC, licensed under the Apache License, Version 2.0 (https://github.com/google/material-design-icons).
+* The search icon is `search` from Google Material Icons, Copyright Google LLC, licensed under the Apache License, Version 2.0 (https://github.com/google/material-design-icons). Its fill matches `--input-border-color`, as a data URI cannot use custom properties.
 */
 
 html[data-theme="light"] {
 	--background-color: #ffffff;
 	--text-color: #000000;
 	--muted-color: #606060;
-	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%23606060'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%238f8f8f'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
 	--link-color: #4078c0;
 	--border-color: #eeeeee;
-	--input-border-color: #dddddd;
+	--input-border-color: #8f8f8f;
 	--accent-color: #009cd7;
+	--accent-text-color: var(--todo-color);
 	--shadow-color: #ced4da;
-	--highlight-color: #fff8c5;
+	--highlight-color: #fffad6;
 	--pre-background-color: #f8f8f8;
 	--code-color: #24292f;            /* charcoal */
 	--code-comment-color: #727272;    /* grey */
@@ -52,13 +53,14 @@ html[data-theme="dark"] {
 	--background-color: #222426;
 	--text-color: #f5f7f7;
 	--muted-color: #b5b5b5;
-	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%23b5b5b5'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%237a7f87'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
 	--link-color: #00abe7;
 	--border-color: #3a3d42;
-	--input-border-color: #555960;
+	--input-border-color: #7a7f87;
 	--accent-color: #00aeef;
+	--accent-text-color: #00c5ff;
 	--shadow-color: #1a1a1a;
-	--highlight-color: rgba(255, 215, 0, 0.12);
+	--highlight-color: rgba(255, 215, 0, 0.07);
 	--pre-background-color: #373a49;
 	--code-color: #f8f8f2;            /* vanilla */
 	--code-comment-color: #d4d0ab;    /* tan */
@@ -281,17 +283,44 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	font-size: 0.9rem;
 }
 
-.filters input {
+.search-field {
+	position: relative;
+	display: flex;
 	flex: 1 1 10rem;
+}
+
+.filters input {
+	flex: 1;
 	padding-left: 2.1rem;
 	background-image: var(--search-icon);
 	background-repeat: no-repeat;
 	background-position: left 0.65rem center;
 }
 
+/* Show the search shortcut (see `js/shortcut.js`) at the end of the field, until the field has focus or a value: */
+.search-shortcut {
+	position: absolute;
+	top: 50%;
+	right: 0.6rem;
+	transform: translateY(-50%);
+	padding: 0 0.3rem;
+	border: 1px solid var(--input-border-color);
+	border-radius: 3px;
+	color: var(--muted-color);
+	font-family: inherit;
+	font-size: 0.75rem;
+	pointer-events: none;
+}
+
+.filters input:focus + .search-shortcut,
+.filters input:not(:placeholder-shown) + .search-shortcut {
+	display: none;
+}
+
+/* Size each dropdown to its label, so that a long value or increased text spacing is not cut off, but no narrower than its usual width: */
 .filters .dropdown {
-	flex: 0 1 8.5rem;
-	min-width: 0;
+	flex: 0 1 auto;
+	min-width: 8.5rem;
 }
 
 /* Draw a select element like the button which replaces it (see below), so that the page does not shift when the button appears: */
@@ -374,8 +403,9 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	background-color: var(--pre-background-color);
 }
 
+/* Use a separate accent for text, as the accent used for outlines and underlines is too light to be read as text: */
 .dropdown-option[aria-selected="true"] {
-	color: var(--accent-color);
+	color: var(--accent-text-color);
 }
 
 /*
@@ -386,6 +416,11 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	margin: 1rem 0 0;
 	padding: 0;
 	list-style: none;
+}
+
+/* The list only receives focus from a script, after a page change, and an outline around the whole list would mark nothing more than the start of the page: */
+.annotations:focus {
+	outline: none;
 }
 
 .annotation {
@@ -415,7 +450,7 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	border-top: 0.25rem solid transparent;
 	border-bottom: 0.25rem solid transparent;
 	border-left: 0.35rem solid var(--muted-color);
-	opacity: 0.5;
+	opacity: 0.75;
 }
 
 .label[aria-expanded="true"]::before {
@@ -488,17 +523,18 @@ code.text {
 	border-bottom: none;
 }
 
-/* Place the button (and its arrow) in the gap to the left of the location, sized so that its focus outline remains visible: */
+/* Place the button (and its arrow) in the gap to the left of the location, sized so that its focus outline remains visible and it meets the minimum target size (24px): */
 .group-item .label {
 	grid-column: 1;
 	grid-row: 1;
-	width: 1rem;
+	width: 1.5rem;
 	height: 1.5rem;
-	margin-left: -1rem;
+	margin-left: -1.5rem;
 }
 
+/* Keep the arrow beside the location, at the right edge of the wider button: */
 .group-item .label::before {
-	left: 0.2rem;
+	left: 0.7rem;
 }
 
 .group-item .location {
@@ -546,6 +582,11 @@ code.text {
 	font-size: 0.85rem;
 }
 
+/* Underline a link within a sentence, as its color alone does not distinguish it from the surrounding text: */
+.context p a {
+	text-decoration: underline;
+}
+
 .context code {
 	display: inline-block;
 	min-width: 100%;
@@ -566,8 +607,10 @@ code.text {
 	text-align: right;
 }
 
+/* Mark the annotated line with a bar, as well as a fill, as the fill alone is too close to the code background to be seen by everyone: */
 .line.is-annotated {
 	background-color: var(--highlight-color);
+	box-shadow: inset 3px 0 0 var(--code-attribute-color);
 }
 
 /*
@@ -661,7 +704,7 @@ code.text {
 		padding-top: 1.75rem;
 	}
 
-	.filters input {
+	.search-field {
 		flex-basis: 100%;
 	}
 
@@ -672,6 +715,19 @@ code.text {
 
 	.filters .dropdown[data-for="filter-area"] {
 		flex-basis: 100%;
+	}
+
+	/* Wrap rather than truncate labels, as the side-by-side filters are too narrow for some labels when text spacing is increased, and let the buttons grow to fit: */
+	.filters .dropdown-button {
+		height: 100%;
+		min-height: 2.25rem;
+		padding-top: 0.25rem;
+		padding-bottom: 0.25rem;
+	}
+
+	.filters .dropdown-label {
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 
 	.annotation {
@@ -698,5 +754,25 @@ code.text {
 
 	.group-items {
 		padding-left: 1rem;
+	}
+}
+
+/*
+* Forced colors (e.g., Windows Contrast Themes).
+*/
+
+/* The browser replaces author colors with system colors, which would underline every tag alike and remove the annotated line's highlight, so restate both in system colors: */
+@media (forced-colors: active) {
+	.tag {
+		border-bottom-color: Canvas;
+	}
+
+	.tag[aria-pressed="true"] {
+		border-bottom-color: Highlight;
+	}
+
+	.line.is-annotated {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
 	}
 }
